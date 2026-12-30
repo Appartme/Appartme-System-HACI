@@ -88,6 +88,7 @@ Appartme+ devices are additional smart accessories in the Appartme ecosystem. Th
   - **Voltage**, **Current**, and **Power** sensors.
   - **Battery level** sensors.
   - Other numeric properties are automatically exposed as generic sensors.
+- **Binary sensors**: Door/window contacts, smoke detectors, flood (water leak) sensors, the gateway alarm state and low-battery alerts.
 
 > **Note:** The available entities depend on the specific Appartme+ device model. The integration dynamically reads device capabilities from the Appartme API and creates only the relevant entities.
 
@@ -177,6 +178,18 @@ Measurement data from Appartme+ devices is exposed as sensor entities:
 - `sensor.<device_name>_cur_voltage` — Voltage (V)
 - `sensor.<device_name>_cur_current` — Current (mA)
 - `sensor.<device_name>_battery_percentage` — Battery level (%)
+
+#### Binary sensors
+
+Alarm and contact states from Appartme+ devices are exposed as binary sensor entities:
+
+- `binary_sensor.<device_name>_door_window_contact` — Door/window contact (on = open)
+- `binary_sensor.<device_name>_smoke` — Smoke detector (on = smoke detected)
+- `binary_sensor.<device_name>_water_leak` — Flood sensor (on = water detected)
+- `binary_sensor.<device_name>_alarm` — Gateway alarm (on = a paired sensor raised an alarm)
+- `binary_sensor.<device_name>_battery` — Low battery alert (on = battery low)
+
+> **Note:** The gateway's `factory_reset` property is deliberately not exposed as a switch, so an accidental toggle or an "all switches on" action cannot reset the gateway.
 
 > **Note:** The exact entity names depend on the device name configured in the Appartme app and the capabilities reported by the device.
 

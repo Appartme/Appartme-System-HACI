@@ -47,6 +47,13 @@ TUYA_SWITCH_PROPERTIES = {
     "window_check",
 }
 
+# Boolean readwrite properties that must NOT become switches. They trigger a
+# one-shot action on the device; exposing them as a toggle invites accidents
+# ("turn all switches on" would factory-reset the gateway).
+TUYA_SWITCH_EXCLUDED_PROPERTIES = {
+    "factory_reset",
+}
+
 # Boolean light properties (on/off Tuya lights)
 TUYA_LIGHT_PROPERTIES = {
     "switch_led",
@@ -68,7 +75,7 @@ TUYA_SENSOR_PROPERTIES = {
         "device_class": "humidity",
         "unit": "%",
         "state_class": "measurement",
-        "value_divider": 10,
+        "value_divider": 1,  # APRM-02-012 reports whole percent (37 = 37 %)
     },
     "va_temperature": {
         "device_class": "temperature",
@@ -80,7 +87,7 @@ TUYA_SENSOR_PROPERTIES = {
         "device_class": "humidity",
         "unit": "%",
         "state_class": "measurement",
-        "value_divider": 10,
+        "value_divider": 1,  # APRM-02-012 reports whole percent (37 = 37 %)
     },
     "cur_current": {
         "device_class": "current",
@@ -153,6 +160,18 @@ TUYA_BINARY_SENSOR_PROPERTIES = {
         "device_class": "smoke",
         "name": "Smoke",
         # On = smoke detected. Off = clear.
+        "value_map": {"alarm": True, "normal": False},
+    },
+    "watersensor_state": {
+        "device_class": "moisture",
+        "name": "Water Leak",
+        # APRM-02-002 flood sensor: On = water detected. Off = dry.
+        "value_map": {"alarm": True, "normal": False},
+    },
+    "master_state": {
+        "device_class": "problem",
+        "name": "Alarm",
+        # APRM-02-007 gateway: On = alarm raised by a paired sensor. Off = normal.
         "value_map": {"alarm": True, "normal": False},
     },
     "battery_state": {

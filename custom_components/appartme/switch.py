@@ -6,7 +6,12 @@ from homeassistant.components.switch import SwitchEntity
 from homeassistant.core import callback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-from .const import DOMAIN, TUYA_LIGHT_PROPERTIES, TUYA_SWITCH_PROPERTIES
+from .const import (
+    DOMAIN,
+    TUYA_LIGHT_PROPERTIES,
+    TUYA_SWITCH_EXCLUDED_PROPERTIES,
+)
+from .entity import parse_bool
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -60,6 +65,11 @@ async def async_setup_entry(hass, config_entry, async_add_entities):
 
             # Skip properties claimed by the light platform
             if prop_id in TUYA_LIGHT_PROPERTIES:
+                continue
+
+            # Skip one-shot actions (e.g. gateway factory_reset): a stray
+            # toggle or an "all switches on" action must not reset a device.
+            if prop_id in TUYA_SWITCH_EXCLUDED_PROPERTIES:
                 continue
 
             # Known switch properties + fallback: any boolean readwrite → switch
@@ -126,7 +136,7 @@ class AppartmeSwitch(CoordinatorEntity, SwitchEntity):
             return False
         for prop in data.get("values", []):
             if prop["propertyId"] == self._property_id:
-                return bool(prop["value"])
+                return parse_bool(prop["value"])
         return False
 
     async def async_turn_on(self, **kwargs):
@@ -205,7 +215,7 @@ class TuyaSwitch(CoordinatorEntity, SwitchEntity):
             return False
         for prop in data.get("values", []):
             if prop["propertyId"] == self._property_id:
-                return bool(prop["value"])
+                return parse_bool(prop["value"])
         return False
 
     async def async_turn_on(self, **kwargs):

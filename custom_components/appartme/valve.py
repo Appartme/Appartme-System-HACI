@@ -7,6 +7,7 @@ from homeassistant.core import callback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import DOMAIN
+from .entity import parse_bool
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -97,7 +98,7 @@ class AppartmeWaterValve(CoordinatorEntity, ValveEntity):
             return None
         for prop in data.get("values", []):
             if prop["propertyId"] == self._property_id:
-                return not bool(prop["value"])
+                return not parse_bool(prop["value"])
         return None
 
     @property
@@ -116,7 +117,7 @@ class AppartmeWaterValve(CoordinatorEntity, ValveEntity):
             if prop["propertyId"] == self._property_id:
                 if self.reports_position:
                     return int(prop["value"])
-                return 0 if not bool(prop["value"]) else 100
+                return 0 if not parse_bool(prop["value"]) else 100
         return None
 
     @property

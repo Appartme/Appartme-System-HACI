@@ -26,6 +26,21 @@ from .const import (
 _LOGGER = logging.getLogger(__name__)
 
 
+def _to_float(value) -> float | None:
+    """Coerce a property value to float; None for missing/invalid values.
+
+    The cloud may report ``null`` for a temperature (module offline when the
+    value was read, property not yet reported) and the entity must not crash
+    the coordinator listener on it.
+    """
+    if value is None:
+        return None
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return None
+
+
 async def async_setup_entry(hass, config_entry, async_add_entities):
     """Set up Appartme climate platform."""
     # Access the devices and API from hass.data
@@ -179,7 +194,7 @@ class AppartmeThermostat(CoordinatorEntity, ClimateEntity):
             return None
         for prop in data.get("values", []):
             if prop["propertyId"] == "current_temperature":
-                return float(prop["value"])
+                return _to_float(prop["value"])
         return None
 
     @property
@@ -208,7 +223,7 @@ class AppartmeThermostat(CoordinatorEntity, ClimateEntity):
 
         for prop in data.get("values", []):
             if prop["propertyId"] == property_id:
-                return float(prop["value"])
+                return _to_float(prop["value"])
         return None
 
     @property

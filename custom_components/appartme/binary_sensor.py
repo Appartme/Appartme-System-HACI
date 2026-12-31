@@ -14,6 +14,7 @@ from .const import (
     TUYA_BINARY_SENSOR_PROPERTIES,
     TUYA_PROPERTIES_CONSUMED_BY_COVER,
 )
+from .entity import parse_bool
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -22,6 +23,8 @@ DEVICE_CLASS_MAP = {
     "window": BinarySensorDeviceClass.WINDOW,
     "smoke": BinarySensorDeviceClass.SMOKE,
     "battery": BinarySensorDeviceClass.BATTERY,
+    "moisture": BinarySensorDeviceClass.MOISTURE,
+    "problem": BinarySensorDeviceClass.PROBLEM,
 }
 
 
@@ -150,11 +153,7 @@ class TuyaBinarySensor(CoordinatorEntity, BinarySensorEntity):
                     return value_map.get(str(value).lower(), False)
 
                 # Handle boolean values (e.g. doorcontact_state: true/false)
-                if isinstance(value, bool):
-                    return value
-                if isinstance(value, str):
-                    return value.lower() == "true"
-                return bool(value)
+                return parse_bool(value)
         return None
 
     @callback

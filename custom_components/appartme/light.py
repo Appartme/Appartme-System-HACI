@@ -7,6 +7,7 @@ from homeassistant.core import callback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import DOMAIN, TUYA_LIGHT_PROPERTIES
+from .entity import parse_bool
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -122,7 +123,7 @@ class AppartmeLight(CoordinatorEntity, LightEntity):
             return False
         for prop in data.get("values", []):
             if prop["propertyId"] == self._property_id:
-                return bool(prop["value"])
+                return parse_bool(prop["value"])
         return False
 
     async def async_turn_on(self, **kwargs):
@@ -214,7 +215,7 @@ class TuyaLight(CoordinatorEntity, LightEntity):
             return False
         for prop in data.get("values", []):
             if prop["propertyId"] == self._property_id:
-                return bool(prop["value"])
+                return parse_bool(prop["value"])
         return False
 
     async def async_turn_on(self, **kwargs):
